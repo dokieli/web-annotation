@@ -2,10 +2,10 @@
 
 W3C Web Annotation implementation for creating, parsing, and serializing Web Annotations in JSON-LD, with support for HTML+RDFa embedding and DOM-based annotation application.
 
-* [Code of Conduct](CODE-OF-CONDUCT.md)
-* [Contributing Guide](CONTRIBUTING.md)
+* [Code of Conduct](https://github.com/dokieli/web-annotation/blob/main/CODE-OF-CONDUCT.md)
+* [Contributing Guide](https://github.com/dokieli/web-annotation/blob/main/CONTRIBUTING.md)
 * [API Reference](https://dokieli.github.io/web-annotation/)
-* [Security Policy](SECURITY.md)
+* [Security Policy](https://github.com/dokieli/web-annotation/blob/main/SECURITY.md)
 
 ## License
 
@@ -58,10 +58,6 @@ See [API Reference](https://dokieli.github.io/web-annotation/) and [Examples](ex
 ## Conformance
 
 The data in JSON-LD this library emits conforms to the W3C Web Annotation Data Model, validated against the official [w3c/web-annotation-tests](https://github.com/w3c/web-annotation-tests) suite (its MUST assertions). Run the checks with `yarn test:conformance`.
-
-## Contributing
-
-See the [Contributing Guide](CONTRIBUTING.md) for development setup, tests, and commit conventions.
 
 ## Supported By
 
