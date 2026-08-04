@@ -39,7 +39,7 @@ const html = serializeAnnotationToHTML(annotation);
 
 ## Documentation
 
-See [API Reference](https://dokieli.github.io/web-annotation/) and [Examples](examples/).
+See [API Reference](https://dokieli.github.io/web-annotation/) and [Examples](https://github.com/dokieli/web-annotation/blob/main/examples/).
 
 ## Features
 
