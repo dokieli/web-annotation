@@ -19,6 +19,7 @@ import { describe, it, expect } from 'vitest'
 import { parseStoredAnnotation, parseAnnotation } from '../src/parse.js'
 import { createAnnotation } from '../src/annotation.js'
 import { serializeAnnotationToJSONLD } from '../src/jsonld.js'
+import { purposeToken } from '../src/purpose.js'
 
 const OA = 'http://www.w3.org/ns/oa#'
 const RDF_VALUE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#value'
@@ -231,9 +232,11 @@ describe('parseAnnotation (caller-supplied parser)', () => {
     { '@id': '_:tq', '@type': [`${OA}TextQuoteSelector`], [`${OA}exact`]: 'linked data' },
   ]
 
-  it('throws when no parser is provided', async () => {
-    await expect(parseAnnotation({}, {})).rejects.toThrow('a `parser` is required')
-    await expect(parseAnnotation({})).rejects.toThrow('a `parser` is required')
+  // the built-in parser compacts, so terms come back in their oa: prefixed form
+  it('falls back to the built-in parser when none is provided', async () => {
+    const a = await parseAnnotation(graph)
+    expect(purposeToken(a.motivatedBy)).toBe('replying')
+    expect(a.target.selector).toMatchObject({ type: 'TextQuoteSelector', exact: 'linked data' })
   })
 
   it('delegates normalization to a sync parser, then maps to an Annotation', async () => {

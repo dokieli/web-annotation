@@ -97,6 +97,9 @@ export {
   type JSONLDNode,
 } from './parse.js'
 
+export { jsonldParser } from './jsonld-parser.js'
+export type { DocumentLoader } from './jsonld-parser.js'
+
 export { WELL_KNOWN_PURPOSES, purposeToken } from './purpose.js'
 
 export type {

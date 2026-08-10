@@ -44,6 +44,7 @@ See [API Reference](https://dokieli.github.io/web-annotation/) and [Examples](ht
 ## Features
 
 * Parsing and serializing annotations in JSON-LD and HTML+RDFa.
+* Built-in JSON-LD processing.
 * Support for selectors and states.
 * Restoring the selection object from a stored selector.
 * Marking the annotated text (the target) in the DOM.

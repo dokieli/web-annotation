@@ -15,6 +15,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import { jsonldParser } from './jsonld-parser.js'
 import type {
   Annotation,
   AnnotationBodyObject,
@@ -278,21 +279,14 @@ export function parseStoredAnnotation(
 // Turns raw input into JSON-LD; sync or async.
 export type JSONLDParser = (input: unknown) => JSONLDNode | JSONLDNode[] | Promise<JSONLDNode | JSONLDNode[]>
 
-// Runs the required caller-supplied parser (owns fetching/format/context), then maps its JSON-LD via parseStoredAnnotation.
+// Runs the parser (owns fetching/format/context), then maps its JSON-LD via parseStoredAnnotation.
 export async function parseAnnotation(
   input: unknown,
-  options: { parser: JSONLDParser; annotationIRI?: string }
+  options?: { parser?: JSONLDParser; annotationIRI?: string }
 ): Promise<Annotation | null> {
-  const parser = options?.parser
-  if (typeof parser !== 'function') {
-    throw new Error(
-      'parseAnnotation: a `parser` is required — pass a function that fetches/parses ' +
-      'the input into valid JSON-LD (compact or expanded). If you already have JSON-LD, ' +
-      'call parseStoredAnnotation directly.'
-    )
-  }
-  const jsonld = await parser(input)
-  return parseStoredAnnotation(jsonld, options.annotationIRI)
+  const parser = options?.parser ?? jsonldParser
+  const parsed = await parser(input)
+  return parseStoredAnnotation(parsed, options?.annotationIRI)
 }
 
 function toGraph(input: JSONLDNode | JSONLDNode[]): Node[] {

@@ -51,6 +51,7 @@
     "web annotation"
   ],
   "devDependencies": {
+    "@types/jsonld": "^1.5.15",
     "@types/node": "^25.5.2",
     "@typescript-eslint/parser": "^8.63.0",
     "ajv-draft-04": "^1",
@@ -62,5 +63,8 @@
     "typedoc": "^0.28.20",
     "typescript": "^6.0.2",
     "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "jsonld": "^9.0.0"
   }
 }
