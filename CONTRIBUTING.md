@@ -37,7 +37,7 @@ This project follows a set of quality assurance principles to ensure code, trans
 
 ## Development
 
-* See [API docs](docs.md).
+* See the generated [API Reference](https://dokieli.github.io/web-annotation/).
 * See [fork a repo](https://help.github.com/articles/fork-a-repo/) to setup
 your own development repository and stay
 [synchronised](https://help.github.com/articles/syncing-a-fork). Useful later
@@ -56,30 +56,33 @@ Install packages:
 yarn
 ```
 
-Make your code updates at src/ , media/ etc.
+Make your code updates at src/ , tests/ etc.
 
-Build eg. to create scripts/dokieli.js:
+Build (compiles TypeScript to `dist/`):
 
 ```sh
 yarn build
 ```
 
-or automatically rebuild when files change:
+Lint:
 
 ```sh
-yarn watch
+yarn lint
+yarn lint:fix
 ```
 
-or create a minified scripts/dokieli.js:
+Build the API reference documentation (generates `docs/` with [TypeDoc](https://typedoc.org/)):
 
 ```sh
-yarn minify
+yarn docs
 ```
 
-To serve static files, you can use any HTTP server, e.g.:
+Run the examples (the page imports the built library from `dist/`, so build first, then serve the repository root with any HTTP server):
 
 ```sh
+yarn build
 npx serve
+# open http://localhost:3000/examples/
 ```
 
 ## Tests
@@ -92,6 +95,18 @@ To run unit tests, run:
 
 ```sh
 yarn test
+```
+
+To run the W3C Web Annotation conformance checks, run:
+
+```sh
+yarn test:conformance
+```
+
+To run unit tests and the TypeScript type check together, run:
+
+```sh
+yarn test:all
 ```
 
 ## Commits
