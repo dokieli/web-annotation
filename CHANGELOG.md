@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/dokieli/web-annotation/compare/v1.0.1...v1.1.0) (2026-08-10)
+
+
+### Features
+
+* **parse:** read arbitrary JSON-LD with a built-in parser ([bc7050a](https://github.com/dokieli/web-annotation/commit/bc7050ab50110b20a09128cd0f799dd1fedecd02))
+
 ## [1.0.1](https://github.com/dokieli/web-annotation/compare/v1.0.0...v1.0.1) (2026-07-09)
 
 
