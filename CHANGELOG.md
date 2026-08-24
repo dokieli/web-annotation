@@ -16,7 +16,7 @@
 
 ## 1.0.0 (2026-07-08)
 
-Making it so! Initial release of `@dokieli/web-annotation` - a W3C Web Annotation implementation. Source code derived and extended from https://git.dokie.li/ .
+Making it so! Initial release of `@dokieli/web-annotation` - a W3C Web Annotation implementation. Source code derived and extended from https://git.dokie.li/web-annotation/ .
 
 ### Features
 
