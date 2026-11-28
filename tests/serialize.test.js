@@ -587,3 +587,40 @@ describe('selectorToHTML', () => {
     expect(result).toContain('typeof="oa:TextQuoteSelector"')
   })
 })
+
+describe('attribute and text encoding', () => {
+  it('encodes double quotes in attribute values (FragmentSelector content)', () => {
+    const result = selectorToHTML({ type: 'FragmentSelector', value: 'xywh="10,20"' })
+    expect(result).toContain('content="xywh=&quot;10,20&quot;"')
+    const div = document.createElement('div')
+    div.innerHTML = result
+    expect(div.querySelector('[property="rdf:value"]').getAttribute('content')).toBe('xywh="10,20"')
+  })
+
+  it('encodes creator names in element text', () => {
+    const a = make({ creator: { iri: 'https://alice.example/#me', name: 'Alice <script>alert(1)</script> & Bob' } })
+    const result = serializeAnnotationToHTML(a)
+    expect(result).not.toContain('<script>')
+    const div = document.createElement('div')
+    div.innerHTML = result
+    expect(div.querySelector('[property="foaf:name"]').textContent).toBe('Alice <script>alert(1)</script> & Bob')
+  })
+
+  it('encodes bodyValue as a plain literal', () => {
+    const result = serializeAnnotationToHTML({
+      id: 'x',
+      motivatedBy: 'oa:replying',
+      target: { iri: 'https://example.org/#s', source: 'https://example.org/' },
+      bodyValue: 'a < b & c',
+    })
+    expect(result).toContain('<p property="oa:bodyValue">a &lt; b &amp; c</p>')
+  })
+
+  it('round-trips quotes in target IRIs through attributes', () => {
+    const a = make({ target: { iri: 'https://example.org/p#s', source: 'https://example.org/p' } })
+    const result = serializeAnnotationToHTML(a)
+    const div = document.createElement('div')
+    div.innerHTML = result
+    expect(div.querySelector('[rel="oa:hasTarget"]').getAttribute('href')).toBe('https://example.org/p#s')
+  })
+})
