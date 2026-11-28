@@ -34,6 +34,7 @@ export type SelectorType =
   | 'XPathSelector'
   | 'RangeSelector'
   | 'auto'
+  | 'first'
 
 // Caller-supplied request metadata; lib does no fetching.
 export interface RequestStateInput {
@@ -148,7 +149,7 @@ const RULES: Rule[] = [
   },
 ]
 
-function buildAuto(range: Range, container: Element, ctxOpts: { contextLength?: number; ignoreSelector?: string }): Selector[] {
+function buildAuto(range: Range, container: Element, ctxOpts: { contextLength?: number; ignoreSelector?: string }, firstMatch = false): Selector[] {
   const ctx: RuleContext = {
     range,
     container,
@@ -158,7 +159,8 @@ function buildAuto(range: Range, container: Element, ctxOpts: { contextLength?: 
     endEl: elementOf(range.endContainer),
     fragmentEl: closestWithId(range.commonAncestorContainer),
   }
-  return RULES.filter(r => r.when(ctx)).flatMap(r => r.build(ctx))
+  const rules = RULES.filter(r => r.when(ctx))
+  return (firstMatch ? rules.slice(0, 1) : rules).flatMap(r => r.build(ctx))
 }
 
 // TimeState refinedBy HttpRequestState refinedBy [quote, position]; needs a TextPositionSelector.
@@ -177,7 +179,7 @@ function buildState(selectors: Selector[], input: RequestStateInput): State | un
   })
 }
 
-// Range to selector(s); a forced selectorType yields one selector, 'auto' runs the rule table. requestState attaches a TimeState chain.
+// Range to selector(s); a forced selectorType yields one selector, 'auto' runs the rule table, 'first' keeps only the first matching rule. requestState attaches a TimeState chain.
 export function rangeToSelectors(
   range: Range,
   options: SelectionToSelectorsOptions
@@ -202,6 +204,9 @@ export function rangeToSelectors(
       selectors = [f]
       break
     }
+    case 'first':
+      selectors = buildAuto(range, container, ctxOpts, true)
+      break
     case 'RangeSelector':
     case 'auto':
     default:

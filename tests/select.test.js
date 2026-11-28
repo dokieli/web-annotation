@@ -16,7 +16,7 @@ limitations under the License.
 */
 
 import { describe, it, expect } from 'vitest'
-import { selectionToSelectors } from '../src/select.js'
+import { selectionToSelectors, rangeToSelectors } from '../src/select.js'
 
 function makeContainer(html) {
   const div = document.createElement('div')
@@ -86,6 +86,47 @@ describe('selectionToSelectors — auto policy', () => {
     const t = c.querySelector('p').firstChild
     const r = selectionToSelectors(select(t, 0, t, 5), { container: c })
     expect(types(r.selectors)).toEqual(['TextQuoteSelector', 'TextPositionSelector'])
+  })
+})
+
+describe('selectionToSelectors — first policy', () => {
+  it('same-node selection inside an [id] -> fragment (refined) only', () => {
+    const c = makeContainer('<div id="sec"><p>Hello world</p></div>')
+    const t = c.querySelector('p').firstChild
+    const r = selectionToSelectors(select(t, 0, t, 5), { container: c, selectorType: 'first' })
+    expect(types(r.selectors)).toEqual(['FragmentSelector'])
+    const frag = r.selectors[0]
+    expect(frag.value).toBe('sec')
+    expect(types(frag.refinedBy)).toEqual(['TextQuoteSelector', 'TextPositionSelector'])
+  })
+
+  it('cross-node selection -> RangeSelector only', () => {
+    const c = makeContainer('<p>aaa</p><p>bbb</p>')
+    const start = c.children[0].firstChild
+    const end = c.children[1].firstChild
+    const r = selectionToSelectors(select(start, 0, end, 3), { container: c, selectorType: 'first' })
+    expect(types(r.selectors)).toEqual(['RangeSelector'])
+    expect(r.selectors[0].startSelector.type).toBe('XPathSelector')
+  })
+
+  it('plain selection (no id, same node) -> the text rule output', () => {
+    const c = makeContainer('<p>Hello world</p>')
+    const t = c.querySelector('p').firstChild
+    const r = selectionToSelectors(select(t, 0, t, 5), { container: c, selectorType: 'first' })
+    expect(types(r.selectors)).toEqual(['TextQuoteSelector', 'TextPositionSelector'])
+  })
+
+  it('rangeToSelectors accepts first directly and matches auto first rule', () => {
+    const c = makeContainer('<div id="sec"><p>Hello world</p></div>')
+    const t = c.querySelector('p').firstChild
+    const range = document.createRange()
+    range.setStart(t, 0)
+    range.setEnd(t, 5)
+    const first = rangeToSelectors(range, { container: c, selectorType: 'first' })
+    const auto = rangeToSelectors(range, { container: c })
+    expect(first.selectors).toHaveLength(1)
+    expect(first.selectors[0].type).toBe(auto.selectors[0].type)
+    expect(first.selectors[0].value).toBe(auto.selectors[0].value)
   })
 })
 
