@@ -202,9 +202,9 @@ function selectorToHTML(
         `<dl rel="${rel}" resource="${resource}" typeof="oa:TextQuoteSelector">`,
         `<dt>${dtLabel}</dt>`,
         `<dd${langAttr}>`,
-        `<span property="oa:prefix">${prefix}</span>`,
-        `<mark property="oa:exact">${exact}</mark>`,
-        `<span property="oa:suffix">${suffix}</span>`,
+        `<span property="oa:prefix">${htmlEncode(prefix)}</span>`,
+        `<mark property="oa:exact">${htmlEncode(exact)}</mark>`,
+        `<span property="oa:suffix">${htmlEncode(suffix)}</span>`,
         `</dd>`,
         refinedBy ? `<dd>${refinedBy}</dd>` : '',
         `</dl>`

@@ -409,6 +409,20 @@ describe('serializeAnnotationToHTML', () => {
       expect(result).toContain('<mark property="oa:exact">abc</mark>')
     })
 
+    it('encodes markup-significant quote text and round-trips it through HTML parsing', () => {
+      const exact = 'select < & > "this" isn\'t'
+      const result = withSelector({ type: 'TextQuoteSelector', exact, prefix: "<< 'start'", suffix: '&& "more"' })
+      expect(result).toContain('<mark property="oa:exact">select &lt; &amp; &gt; "this" isn\'t</mark>')
+      // Quotes in element text need no encoding and must stay literal
+      expect(result).not.toContain('&quot;')
+      expect(result).not.toContain('&#39;')
+      const div = document.createElement('div')
+      div.innerHTML = result
+      expect(div.querySelector('[property="oa:exact"]').textContent).toBe(exact)
+      expect(div.querySelector('[property="oa:prefix"]').textContent).toBe("<< 'start'")
+      expect(div.querySelector('[property="oa:suffix"]').textContent).toBe('&& "more"')
+    })
+
     it('puts the selector language on the dd, not on the marks', () => {
       const result = withSelector({ type: 'TextQuoteSelector', exact: 'abc', prefix: 'p', suffix: 's', language: 'de' })
       expect(result).toContain('<dd lang="de" xml:lang="de">')
