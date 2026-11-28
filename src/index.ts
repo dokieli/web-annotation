@@ -67,6 +67,7 @@ export { generateId } from './id.js'
 export {
   serializeAnnotationToHTML,
   serializeAnnotation,
+  selectorToHTML,
   type SerializeFormat,
 } from './serialize.js'
 

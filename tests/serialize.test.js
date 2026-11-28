@@ -17,7 +17,7 @@ limitations under the License.
 
 import { describe, it, expect } from 'vitest'
 import { createAnnotation } from '../src/annotation.js'
-import { serializeAnnotationToHTML } from '../src/serialize.js'
+import { serializeAnnotationToHTML, selectorToHTML } from '../src/serialize.js'
 
 // Helpers
 
@@ -409,6 +409,20 @@ describe('serializeAnnotationToHTML', () => {
       expect(result).toContain('<mark property="oa:exact">abc</mark>')
     })
 
+    it('encodes markup-significant quote text and round-trips it through HTML parsing', () => {
+      const exact = 'select < & > "this" isn\'t'
+      const result = withSelector({ type: 'TextQuoteSelector', exact, prefix: "<< 'start'", suffix: '&& "more"' })
+      expect(result).toContain('<mark property="oa:exact">select &lt; &amp; &gt; "this" isn\'t</mark>')
+      // Quotes in element text need no encoding and must stay literal
+      expect(result).not.toContain('&quot;')
+      expect(result).not.toContain('&#39;')
+      const div = document.createElement('div')
+      div.innerHTML = result
+      expect(div.querySelector('[property="oa:exact"]').textContent).toBe(exact)
+      expect(div.querySelector('[property="oa:prefix"]').textContent).toBe("<< 'start'")
+      expect(div.querySelector('[property="oa:suffix"]').textContent).toBe('&& "more"')
+    })
+
     it('puts the selector language on the dd, not on the marks', () => {
       const result = withSelector({ type: 'TextQuoteSelector', exact: 'abc', prefix: 'p', suffix: 's', language: 'de' })
       expect(result).toContain('<dd lang="de" xml:lang="de">')
@@ -524,5 +538,52 @@ describe('serializeAnnotationToHTML', () => {
       const result = html(withPurpose('http://example.org/vocab#reviewing', 'Reviewed.'))
       expect(result).toContain('rel="oa:hasPurpose" resource="http://example.org/vocab#reviewing"')
     })
+  })
+})
+
+describe('selectorToHTML', () => {
+  it('is callable standalone and defaults rel to oa:hasSelector', () => {
+    const result = selectorToHTML({ type: 'TextQuoteSelector', exact: 'abc', prefix: 'x', suffix: 'y' })
+    expect(result).toContain('rel="oa:hasSelector"')
+    expect(result).toContain('typeof="oa:TextQuoteSelector"')
+    expect(result).toContain('<mark property="oa:exact">abc</mark>')
+  })
+
+  it('accepts partial labels over the defaults', () => {
+    const result = selectorToHTML({ type: 'TextQuoteSelector', exact: 'abc' }, { labels: { selector: 'Anchor' } })
+    expect(result).toContain('<dt>Anchor</dt>')
+  })
+
+  it('encodes markup-significant characters in prefix, exact, and suffix', () => {
+    const result = selectorToHTML({ type: 'TextQuoteSelector', exact: 'foo<bar&baz "q"', prefix: "a & b <i> 'p'", suffix: '</mark> & more' })
+    expect(result).toContain('<mark property="oa:exact">foo&lt;bar&amp;baz "q"</mark>')
+    expect(result).toContain(`<span property="oa:prefix">a &amp; b &lt;i&gt; 'p'</span>`)
+    expect(result).toContain('<span property="oa:suffix">&lt;/mark&gt; &amp; more</span>')
+    expect(result).not.toContain('&quot;')
+    expect(result).not.toContain('&#39;')
+  })
+
+  it('round-trips quote text through HTML parsing byte-identically', () => {
+    const exact = 'foo<bar&baz'
+    const prefix = "a & b <i> 'p'"
+    const suffix = '</mark> & "more"'
+    const div = document.createElement('div')
+    div.innerHTML = selectorToHTML({ type: 'TextQuoteSelector', exact, prefix, suffix })
+    expect(div.querySelector('[property="oa:exact"]').textContent).toBe(exact)
+    expect(div.querySelector('[property="oa:prefix"]').textContent).toBe(prefix)
+    expect(div.querySelector('[property="oa:suffix"]').textContent).toBe(suffix)
+  })
+
+
+  it('renders nested selectors with the default rel at top level only', () => {
+    const result = selectorToHTML({
+      type: 'FragmentSelector',
+      value: 'sec',
+      refinedBy: { type: 'TextQuoteSelector', exact: 'abc' },
+    })
+    expect(result).toContain('rel="oa:hasSelector"')
+    expect(result).toContain('rel="oa:refinedBy"')
+    expect(result).toContain('typeof="oa:FragmentSelector"')
+    expect(result).toContain('typeof="oa:TextQuoteSelector"')
   })
 })

@@ -167,10 +167,12 @@ function createLicenseRightsHTML(
 const RFC3987 = 'https://tools.ietf.org/html/rfc3987'
 
 // Renders any selector to RDFa. `rel` is the relation from the parent (oa:hasSelector at top level; oa:refinedBy/hasStartSelector/hasEndSelector nested).
-function selectorToHTML(
+export function selectorToHTML(
   selector: Selector,
-  { rel, language = '', labels }: { rel: string; language?: string; labels: AnnotationLabels }
+  options: { rel?: string; language?: string; labels?: Partial<AnnotationLabels> } = {}
 ): string {
+  const { rel = 'oa:hasSelector', language = '' } = options
+  const labels = resolveLabels(options.labels)
   const resource = `#${selector.id ?? generateId()}`
   const refinedByLabel: Partial<Record<Selector['type'], string>> = {
     TextQuoteSelector:    labels.refinedByTextQuote,
@@ -202,9 +204,9 @@ function selectorToHTML(
         `<dl rel="${rel}" resource="${resource}" typeof="oa:TextQuoteSelector">`,
         `<dt>${dtLabel}</dt>`,
         `<dd${langAttr}>`,
-        `<span property="oa:prefix">${prefix}</span>`,
-        `<mark property="oa:exact">${exact}</mark>`,
-        `<span property="oa:suffix">${suffix}</span>`,
+        `<span property="oa:prefix">${htmlEncode(prefix)}</span>`,
+        `<mark property="oa:exact">${htmlEncode(exact)}</mark>`,
+        `<span property="oa:suffix">${htmlEncode(suffix)}</span>`,
         `</dd>`,
         refinedBy ? `<dd>${refinedBy}</dd>` : '',
         `</dl>`
