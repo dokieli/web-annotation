@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/dokieli/web-annotation/compare/v1.1.0...v1.2.0) (2026-11-28)
+
+
+### Features
+
+* export selectorToHTML, add 'first' selectorType, encode quote text ([#3](https://github.com/dokieli/web-annotation/issues/3)) ([978c673](https://github.com/dokieli/web-annotation/commit/978c673724b38dee14f8bf1ea5c614fe1c0d6533))
+
 ## [1.1.0](https://github.com/dokieli/web-annotation/compare/v1.0.1...v1.1.0) (2026-08-10)
 
 
