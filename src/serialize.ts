@@ -63,6 +63,11 @@ function htmlEncode(str: unknown): string {
     .replace(/>/g, '&gt;')
 }
 
+// Escapes &, <, >, " for attribute-value HTML.
+function attrEncode(str: unknown): string {
+  return htmlEncode(str).replace(/"/g, '&quot;')
+}
+
 // DOM-safe ID slug from a string (e.g. a tag value).
 function slugId(string: unknown): string {
   const slug = String(string ?? '')
@@ -145,9 +150,9 @@ function createLanguageHTML(
 ): string {
   if (!language) return ''
   // RDFa literal value is always the language code; if caller supplies a display name it goes in the text node with the code in @content. Name resolution is the caller's concern (generic Intl.DisplayNames gives wrong/non-canonical strings).
-  const content = name ? ` content="${language}"` : ''
+  const content = name ? ` content="${attrEncode(language)}"` : ''
   const text = name ?? language
-  return `<dl class="language"><dt>${label}</dt><dd><span${content} lang="" property="${property}" xml:lang="" datatype="xsd:string">${text}</span></dd></dl>`
+  return `<dl class="language"><dt>${label}</dt><dd><span${content} lang="" property="${property}" xml:lang="" datatype="xsd:string">${htmlEncode(text)}</span></dd></dl>`
 }
 
 function createLicenseRightsHTML(
@@ -161,7 +166,7 @@ function createLicenseRightsHTML(
   if (!iri) return ''
   const name = licenses[iri]?.name ?? iri
   const cssClass = label.toLowerCase().replace(/\s+/g, '-')
-  return `<dl class="${cssClass}"><dt>${label}</dt><dd><a href="${iri}" rel="${rel}">${name}</a></dd></dl>`
+  return `<dl class="${cssClass}"><dt>${label}</dt><dd><a href="${attrEncode(iri)}" rel="${rel}">${htmlEncode(name)}</a></dd></dl>`
 }
 
 const RFC3987 = 'https://tools.ietf.org/html/rfc3987'
@@ -229,7 +234,7 @@ export function selectorToHTML(
         `<div rel="${rel}" resource="${resource}" typeof="oa:FragmentSelector">`,
         `<dl class="conformsto">`,
         `<dt>${labels.fragmentConformsTo}</dt>`,
-        `<dd><a content="${htmlEncode(selector.value)}" lang="" property="rdf:value" rel="dcterms:conformsTo" href="${conformsTo}" xml:lang="" datatype="xsd:string">${conformsLabel}</a></dd>`,
+        `<dd><a content="${attrEncode(selector.value)}" lang="" property="rdf:value" rel="dcterms:conformsTo" href="${attrEncode(conformsTo)}" xml:lang="" datatype="xsd:string">${htmlEncode(conformsLabel)}</a></dd>`,
         refinedBy ? `<dd>${refinedBy}</dd>` : '',
         `</dl>`,
         `</div>`,
@@ -284,13 +289,13 @@ function timeStateToHTML(state: TimeState, rel: string, labels: AnnotationLabels
   const rows: string[] = []
   const timeRow = (label: string, prop: string, value?: string): string =>
     value
-      ? `<dl><dt>${label}</dt><dd><time datetime="${value}" datatype="xsd:dateTime" property="${prop}" content="${value}">${value.slice(0, 19).replace('T', ' ')}</time></dd></dl>`
+      ? `<dl><dt>${label}</dt><dd><time datetime="${attrEncode(value)}" datatype="xsd:dateTime" property="${prop}" content="${attrEncode(value)}">${htmlEncode(value.slice(0, 19).replace('T', ' '))}</time></dd></dl>`
       : ''
   rows.push(timeRow(labels.sourceDate, 'oa:sourceDate', state.sourceDate))
   rows.push(timeRow(labels.sourceDateStart, 'oa:sourceDateStart', state.sourceDateStart))
   rows.push(timeRow(labels.sourceDateEnd, 'oa:sourceDateEnd', state.sourceDateEnd))
   if (state.cached) {
-    rows.push(`<dl><dt>${labels.cached}</dt><dd><a href="${state.cached}" rel="oa:cachedSource">${state.cached}</a></dd></dl>`)
+    rows.push(`<dl><dt>${labels.cached}</dt><dd><a href="${attrEncode(state.cached)}" rel="oa:cachedSource">${htmlEncode(state.cached)}</a></dd></dl>`)
   }
   return `<div rel="${rel}" resource="${resource}" typeof="oa:TimeState">${rows.join('')}${stateRefinedByHTML(state, labels)}</div>`
 }
@@ -365,42 +370,42 @@ export function serializeAnnotationToHTML(annotation: Annotation, options: Seria
     const resolvedName = resolveName?.(creator)
     creatorName = resolvedName ?? creator.name ?? creatorIRI
 
-    const nameSpan = `<span about="${creatorIRI}" property="foaf:name" datatype="xsd:string">${creatorName}</span>`
+    const nameSpan = `<span about="${attrEncode(creatorIRI)}" property="foaf:name" datatype="xsd:string">${htmlEncode(creatorName)}</span>`
     const nameLinked = creator.url
-      ? `<a href="${creator.url}" rel="foaf:homepage">${nameSpan}</a>`
-      : `<a href="${creatorIRI}">${nameSpan}</a>`
+      ? `<a href="${attrEncode(creator.url)}" rel="foaf:homepage">${nameSpan}</a>`
+      : `<a href="${attrEncode(creatorIRI)}">${nameSpan}</a>`
 
     // The creator image is annotation data (schema:image). No image -> no avatar; a display-only placeholder for anonymous creators is the consumer's concern.
     const image = resolveImage?.(creator) ?? creator.image
     const avatarHTML = image
-      ? `<img alt="" height="48" rel="schema:image" src="${image}" width="48" /> `
+      ? `<img alt="" height="48" rel="schema:image" src="${attrEncode(image)}" width="48" /> `
       : ''
 
     // Emit the profile's declared type(s) verbatim; nothing when there are none.
     const creatorTypes = creator.type ? (Array.isArray(creator.type) ? creator.type : [creator.type]) : []
     const typeofAttr = creatorTypes.length ? ` typeof="${creatorTypes.map(getPrefixedName).join(' ')}"` : ''
-    creatorHTML = `<span about="${creatorIRI}"${typeofAttr}>${avatarHTML}${nameLinked}</span>`
+    creatorHTML = `<span about="${attrEncode(creatorIRI)}"${typeofAttr}>${avatarHTML}${nameLinked}</span>`
     authorsHTML = `<dl class="author-name"><dt>${L.authors}</dt><dd><span rel="dcterms:creator">${creatorHTML}</span></dd></dl>`
   }
 
-  const heading = `<h${hX}>${creatorName} <span rel="oa:motivatedBy" resource="${prefixedMotivation}">${meta.label}</span></h${hX}>`
+  const heading = `<h${hX}>${htmlEncode(creatorName)} <span rel="oa:motivatedBy" resource="${prefixedMotivation}">${meta.label}</span></h${hX}>`
 
   // -- Inbox --
   const inboxHTML = inbox
-    ? `<dl class="inbox"><dt>${L.inbox}</dt><dd><a href="${inbox}" rel="ldp:inbox">${inbox}</a></dd></dl>`
+    ? `<dl class="inbox"><dt>${L.inbox}</dt><dd><a href="${attrEncode(inbox)}" rel="ldp:inbox">${htmlEncode(inbox)}</a></dd></dl>`
     : ''
 
   // -- Datetime --
   let createdHTML = ''
   if (datetime) {
-    const timeEl = `<time datetime="${datetime}" datatype="xsd:dateTime" property="dcterms:created" content="${datetime}">${datetime.slice(0, 19).replace('T', ' ')}</time>`
-    const timeLinked = annotationIRI ? `<a href="${annotationIRI}">${timeEl}</a>` : timeEl
+    const timeEl = `<time datetime="${attrEncode(datetime)}" datatype="xsd:dateTime" property="dcterms:created" content="${attrEncode(datetime)}">${htmlEncode(datetime.slice(0, 19).replace('T', ' '))}</time>`
+    const timeLinked = annotationIRI ? `<a href="${attrEncode(annotationIRI)}">${timeEl}</a>` : timeEl
     createdHTML = `<dl class="created"><dt>${L.created}</dt><dd>${timeLinked}</dd></dl>`
   }
 
   // -- Language / License / Rights --
-  const lang    = annotationLanguage ? ` lang="${annotationLanguage}"` : ''
-  const xmlLang = annotationLanguage ? ` xml:lang="${annotationLanguage}"` : ''
+  const lang    = annotationLanguage ? ` lang="${attrEncode(annotationLanguage)}"` : ''
+  const xmlLang = annotationLanguage ? ` xml:lang="${attrEncode(annotationLanguage)}"` : ''
   const languageHTML = createLanguageHTML(annotationLanguage, { property: 'dcterms:language', label: L.language, name: annotationLanguage ? resolveLanguageName?.(annotationLanguage) : undefined })
   const licenseHTML  = createLicenseRightsHTML(annotationLicense, { rel: 'dcterms:license',   label: L.license, licenses })
   const rightsHTML   = createLicenseRightsHTML(annotationRights,  { rel: 'dcterms:rights',   label: L.rights,  licenses })
@@ -435,7 +440,7 @@ export function serializeAnnotationToHTML(annotation: Annotation, options: Seria
       } else if (purpose === 'classifying') {
         classifyBodies.push(bodyItem)
       } else {
-        const purposeAttr = purpose ? ` rel="oa:hasPurpose" resource="${purpose}"` : ''
+        const purposeAttr = purpose ? ` rel="oa:hasPurpose" resource="${attrEncode(purpose)}"` : ''
         bodyHTML += `
           <section id="${bodyId}" rel="oa:hasBody" resource="#${bodyId}" typeof="oa:TextualBody">
             <h${hX + 1}${purposeAttr}>${L.note}</h${hX + 1}>
@@ -469,7 +474,7 @@ export function serializeAnnotationToHTML(annotation: Annotation, options: Seria
           // A classifying body value may be an IRI (link to a concept) or plain text.
           const isIRI = /^(https?:|urn:|[a-z][\w.-]*:)/i.test(b.value)
           const inner = isIRI
-            ? `<a href="${b.value}" property="rdf:value" rel="oa:hasPurpose" resource="oa:classifying">${htmlEncode(b.value)}</a>`
+            ? `<a href="${attrEncode(b.value)}" property="rdf:value" rel="oa:hasPurpose" resource="oa:classifying">${htmlEncode(b.value)}</a>`
             : `<span property="rdf:value" rel="oa:hasPurpose" resource="oa:classifying">${htmlEncode(b.value)}</span>`
           return `<li about="#${b.id ?? generateId()}" typeof="oa:TextualBody">${inner}</li>`
         })
@@ -477,7 +482,7 @@ export function serializeAnnotationToHTML(annotation: Annotation, options: Seria
       bodyHTML += `<dl class="classifications"><dt>${L.classifications}</dt><dd><ul rel="oa:hasBody">${classItems}</ul></dd></dl>`
     }
   } else if (bodyValue) {
-    bodyHTML = `<p property="oa:bodyValue">${bodyValue}</p>`
+    bodyHTML = `<p property="oa:bodyValue">${htmlEncode(bodyValue)}</p>`
   }
 
   // -- Target --
@@ -489,10 +494,10 @@ export function serializeAnnotationToHTML(annotation: Annotation, options: Seria
   const targetRelation = target?.rel ?? 'oa:hasTarget'
 
   if (targetIRI) {
-    hasTargetHTML = `<a href="${targetIRI}" rel="${targetRelation}">${meta.targetLabel}</a>`
+    hasTargetHTML = `<a href="${attrEncode(targetIRI)}" rel="${targetRelation}">${meta.targetLabel}</a>`
 
     if (target?.source) {
-      hasTargetHTML += ` (<a about="${target.iri}" href="${target.source}" rel="oa:hasSource" typeof="oa:SpecificResource">${L.partOf}</a>)`
+      hasTargetHTML += ` (<a about="${attrEncode(target.iri)}" href="${attrEncode(target.source)}" rel="oa:hasSource" typeof="oa:SpecificResource">${L.partOf}</a>)`
     }
 
     if (target?.selector) {
@@ -505,17 +510,17 @@ export function serializeAnnotationToHTML(annotation: Annotation, options: Seria
 
     targetHTML = `<dl class="target"><dt>${hasTargetHTML}</dt>`
     if (target?.selector || stateHTML) {
-      targetHTML += `<dd><blockquote about="${targetIRI}" cite="${targetIRI}">${targetLang}${annotationTextSelector}${stateHTML}</blockquote></dd>`
+      targetHTML += `<dd><blockquote about="${attrEncode(targetIRI)}" cite="${attrEncode(targetIRI)}">${targetLang}${annotationTextSelector}${stateHTML}</blockquote></dd>`
     }
     targetHTML += `</dl>`
     if (target?.renderedVia?.iri) {
-      targetHTML += `<dl class="renderedvia"><dt>${L.renderedVia}</dt><dd><a about="${targetIRI}" href="${target.renderedVia.iri}" rel="oa:renderedVia">${target.renderedVia.name ?? target.renderedVia.iri}</a></dd></dl>`
+      targetHTML += `<dl class="renderedvia"><dt>${L.renderedVia}</dt><dd><a about="${attrEncode(targetIRI)}" href="${attrEncode(target.renderedVia.iri)}" rel="oa:renderedVia">${htmlEncode(target.renderedVia.name ?? target.renderedVia.iri)}</a></dd></dl>`
     }
   }
 
   // -- Canonical --
   const canonicalId = canonical ?? `urn:uuid:${id}`
-  const canonicalHTML = `<dl class="canonical"><dt>${L.canonical}</dt><dd rel="oa:canonical" resource="${canonicalId}">${canonicalId}</dd></dl>`
+  const canonicalHTML = `<dl class="canonical"><dt>${L.canonical}</dt><dd rel="oa:canonical" resource="${attrEncode(canonicalId)}">${htmlEncode(canonicalId)}</dd></dl>`
 
   return [
     `<article about="${aAbout}" id="${id}" typeof="oa:Annotation"${aPrefix}>`,
