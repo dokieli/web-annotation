@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/dokieli/web-annotation/compare/v1.2.0...v1.2.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* encode attribute values and data-carrying text in HTML serialization ([#5](https://github.com/dokieli/web-annotation/issues/5)) ([b3610ff](https://github.com/dokieli/web-annotation/commit/b3610ffccd71c6ac2e4c2cfa6e586d15555e4aba))
+
 ## [1.2.0](https://github.com/dokieli/web-annotation/compare/v1.1.0...v1.2.0) (2026-11-28)
 
 
